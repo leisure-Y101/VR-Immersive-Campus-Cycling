@@ -1,6 +1,6 @@
 # FreeBike 项目交接文档（AI 续作必读）
 
-最后更新：2026-11-10
+最后更新：2026-12-14
 文档位置：`D:\freebike\Docs\AI\FreeBike_项目交接文档.md`
 工程位置：`D:\freebike`
 
@@ -16,9 +16,11 @@
 > **2026-10-25 起当前主线已切换到校园 360 全景 Demo（`panoTest` + `CampusRideApp`），见 §12。第一阶段最新路线选择方案见 `FreeBike_方案变更说明_物理按钮选择路线版_2026-11-10.md`：视频时间轴触发 + 物理按钮选路；它覆盖 §12.8 中 3D 路口方案的第一阶段范围。§1–§9 是旧 3D 工程阶段资料，仍可参考数据链路与踩坑，但场景/UI 不同。**
 
 - **产品目标**：PICO 4 Pro 上的室内健身应用。真实自行车（ThinkRider A1 功率台）提供功率/踏频/速度；Azure Kinect 检测人体姿态与转向；未来在学校的 3D 场景里骑行/原地跑步；后期加入语音指令与 AI 教练。
-- **当前状态**：PICO 端可运行，完整 UI 流程、占位自行车与轮子/脚踏动画、功率驱动、手柄调试模式、A1 BLE 框架、Kinect 骨架转向（PC 端）均已实现。最新 APK：`D:\freebike\Releases\Android\testbike1.9.apk`；上一版 `testbike1.8.apk`。
-- **当前 UI 状态（2026-10-26）**：校园 360 PC VR Demo 已加入科技风独立世界空间主面板、运动准备页和主面板 Grip 平移；左右手、双手中点、平滑交接、1.6–3.2m 距离限制均已写入 `CampusRideApp` / `InputRouter`。位置不跨重启保存，待 Unity 编译和 PICO 4 Pro 实机验证。
-- **当前阻塞**：等纽扣电池到货才能实测 A1 BLE；Kinect → PICO 的 UDP 链路尚未在头显内验证；双手离开车把检测被临时关闭。
+- **当前状态**：PICO 端可运行，完整 UI 流程、占位自行车与轮子/脚踏动画、功率驱动、手柄调试模式、A1 BLE 框架、Kinect 骨架转向（PC 端）均已实现。树莓派 ANT+ → PC UDP Phase 1 已实测通过：A1 设备 `55189` 可读到真实功率，UDP `50506` 数据包可连续到达 PC。最新 APK：`D:\freebike\Releases\Android\testbike1.9.apk`；上一版 `testbike1.8.apk`。最新 Windows 版：`D:\freebike\Releases\Windows\freebike2.3_2026-11-17\freebike.exe`（切段卡顿修复 + 新 UI + 6K 分流 + PC 串流，2026-11-17 命令行打包）；上一版 `freebike2.2_2026-11-16`。
+- **二期技术建设方案（2026-12-14）** 见 `Docs/AI/FreeBike二期技术建设方案-精简版-2页.docx`。方案建议先测量功率采样间隔、端到端延迟、膝踝追踪置信度和视频切段耗时，作为后续验证的基线。
+- **PC 启动台 Demo（2026-12-13）**：源码位于 `Tools\RideLauncherDemo\`，双击 `启动骑行台.cmd`；可尝试启动 SteamVR、PICO Connect 与 A1 蓝牙桥接，检查网络/程序文件，全部准备项通过后由用户手动点击运行 FreeBike。Kinect 未纳入。PICO/SteamVR 目前只检测软件进程，未验证头显实际在线与串流状态；A1 绿色状态以成功订阅功率服务为准。验证仅完成 .NET Release 编译，桌面自动化审核拒绝运行新生成程序，因此未完成实际窗口交互验证。
+- **当前 UI 状态（2026-11-16）**：已全量替换为 UI 交付包（`Assets/Scripts/UI`，UiRouter 14 态 + 16 屏：开屏/主菜单/运动准备/倒计时/骑行HUD/HUD调整/暂停/结算/帮助/设置/报告列表/报告详情/退出确认/沉浸骑行/沉浸结算/路口选择）。菜单阶段在独立的 8K 校园全景「菜单空间」，倒计时起才出现骑行视频空间。输入沿用 `InputRouter`（手柄映射不变），键盘 WASD/方向键 + Enter/Esc 可调试。旧科技风主面板/Grip 平移代码已随 `CampusRideApp` 重写移除。
+- **当前阻塞**：Unity UDP 接收器尚未接入本次已验证的树莓派数据链路；Kinect → PICO 的 UDP 链路尚未在头显内验证；双手离开车把检测被临时关闭。
 - **新问题（2026-10-19）**：上/下坡明显眩晕（VIMS / 垂直 vection）。原因、修改计划与文献见 **§9**；**P0/P1 已于 2026-10-20 实现，P3 暗角待做**，需打包实测。
 - **下一步**：按 2026-11-10 方案验证视频时间轴路口触发、物理按钮选路、单播放器分段加载与对应转向视频切换；先做 PC 原型，再验证 PICO 独立运行。详细方案见 `Docs/AI/FreeBike_方案变更说明_物理按钮选择路线版_2026-11-10.md` 和同名新方案 Word 文档。
 - **转向方案**：先用摄像头（Kinect 双手/肩膀）检测；不行再买转向角传感器。自行车模型继续用占位模型。
@@ -104,6 +106,7 @@ Azure Kinect ──USB3──> PC(KinectSteering.exe, DirectML骨骼) ──UDP:
 | `Bike/KinectSteeringReceiver.cs` | UDP 50505 接收 `FBSTEER` 包，实现 `ISteeringSource` |
 | `Bike/SteeringSensor.cs` | `ISteeringSource` + `SteeringHub` 预留接口 |
 | `XR/HeadPoseDriver.cs` | 运行时读取 XR Head 姿态驱动相机；禁用旧的 TrackedPoseDriver；编辑器 1.6m 模拟 |
+| `Video/VideoRouteManager.cs` | 正式分流播放核心（2026-11-16）：双播放器预热/硬切/前向回收，顺序流式播 `seg_*.mp4`（目录解析：StreamingAssets/Tracks6K → 开发机 `BranchTest/Test6K` → 头显 `persistentDataPath/Tracks6K`）；硬切时换 `PanoBikeSpeed.video` 引用并拷贝播放速度，BLE/功率逻辑不改；失败回退单文件 |
 | `Assets/Editor/ThinkRiderManifestPostProcessor.cs` | 构建时注入 BLE + INTERNET 权限（不改主 Manifest） |
 
 ### 3.3 场景结构（当前施工场景）
@@ -172,6 +175,12 @@ Build Settings 只启用该场景（SampleScene 已禁用）。
 - 运行日志：`...\bin\Release\net10.0\run.log`（同时控制台输出）
 - Kinect 工具：`C:\Program Files\Azure Kinect Body Tracking SDK\tools`（k4arecorder / k4aviewer / k4abt_simple_3d_viewer / dnn_model_2_0_op11.onnx）
 - 模型路径在代码里是绝对路径 `...\tools\dnn_model_2_0_op11.onnx`
+
+### PC 端校园骑行启动台 Demo
+
+- 目录：`D:\freebike\Tools\RideLauncherDemo`
+- 启动：双击 `启动骑行台.cmd`；技术栈为 Windows Forms / .NET 8。
+- 行为与检测边界见同目录 `README.md`。程序默认指向 `Releases\Windows\freebike2.3_2026-11-17\freebike.exe`；PICO Connect 与 SteamVR 的软件进程状态不能单独证明头显串流已连通。
 
 ### 文档 / 日志 / 报告
 
@@ -539,6 +548,24 @@ Start-Process ".\bin\Release\net10.0\KinectSteering.exe" -WorkingDirectory $tool
 
 | 日期 | 内容 |
 |---|---|
+| 2026-12-14 | 归档二期技术建设方案精简版，更新交接文档及 Word 版。已核对方案正文和表格。二期功能仍处于规划阶段，下一步按方案开展基线测量。 |
+| 2026-12-13 | 新增 PC 校园骑行启动台 Demo（`Tools/RideLauncherDemo`）：校园自然色系界面、PICO Connect/SteamVR 启动尝试、A1 桥接后台重连、网络和程序文件检查；全绿后需用户手动点击运行 FreeBike。Kinect 不纳入。Release 编译通过；桌面自动化审核拒绝运行新程序，尚未完成窗口实测。 |
+| 2026-12-08 | 按用户要求核对 UI 单独交付包位置：当前独立包为 `Docs/AI/FreeBike_UI_交付包_2026-11-16(1)/FreeBike_UI_Delivery_2026-11-16/`，含 `01_source`、`02_docs`、`03_design`、`04_tools`；其中 `01_source/Assets/Scripts/UI` 已复制到工程 `Assets/Scripts/UI`，当前工程实际使用该目录，未修改 Unity 工程代码。 |
+| 2026-11-27 | 新增 §14“高校交通安全教育与挑战杯方向”：核对国家教育数字化/交通安全教育政策与挑战杯章程，建议定位为高校校园骑行情境式安全教育与行为评估；明确现有 VR 骑行底座与未实现的教学功能，补充最小原型、对照试点指标、学生成果归属与实验合规要求。结论为“方向有契合点、值得孵化，但需先形成可演示闭环和真实试点证据”；未修改 Unity 工程。Word 版按 Markdown 重生成；渲染检查因环境缺少 LibreOffice 未完成。 |
+| 2026-11-23 | **Unity 编辑器打开项目后卡顿/崩溃定位**：`Logs/Editor.log` 显示初次 AssetDatabase 导入约 15.0 秒、脚本编译约 3.7 秒，随后出现 `Fatal Error! d3d12: Unrecoverable GPU device error` 并触发 Crash。当前优先用 Unity 6000.6.6f1 的 `-force-d3d11` 启动参数绕过 D3D12 编辑器设备错误；未修改 PICO/Azure Kinect 驱动与项目构建配置。 |
+| 2026-11-23 | **补充 UI 可视化调整边界**：确认当前主线 `CampusRideApp.BuildNewUi()` 运行时动态创建 16 个页面，`Assets/Resources/Prefabs/CampusRideUI.prefab` 目前只适合编辑主面板/HUD/RowTemplate 壳，直接改 Prefab 不会改变动态页面的子控件排版。新增 §12.13，记录 Prefab Mode、RectTransform、预览场景调整方式，以及后续把页面持久化为场景/Prefab 的重构要求。未改 Unity 脚本，未做 Unity 编译。 |
+| 2026-11-17 | **骑行"每 5 秒卡一下"定位并修复，打包 freebike2.3**。排查证据：① 今早 08:47 用户实际跑的是 **2.1**（`Player.log` 首行 Mono path），串流已建立（SteamVR/OpenXR，PICO 4，**无线**，头显 **90Hz**，骑行 87s）；② `D:\Steam\config\steamvr.vrsettings` 里 `supersampleScale=0.32`、`gpuSpeedRenderTargetScale=0.56`，每眼分辨率从昨晚 2496² 掉到 1764² → GPU 帧时间超预算被自动降分辨率；③ PICO Connect 日志显示骑行期间反复 `start/stop_stream_desktop`（捕获 3200×2000@60、9.2Mbps 投 EPSON 投影仪），与 VR 串流抢 NVENC 和 WiFi；④ 两份 `a1_bridge.py` 同时发 UDP 50506（功率值来回跳）；⑤ 日志无一条「段尾到了，下一段还没预热好」→ 预热没失败。**根因**：用户反馈"大约每 5 秒卡一下"= 切段帧 hitch —— 14 段切片 **moov 全在文件尾**（每段 60–84MB），`Prepare()` 要 seek 到尾部读索引；而旧 `Cut()` 在切段那一帧同时做 `Stop()` 旧段 + `Prepare()` 下一段，解码器拆解/初始化全压在这一帧。**修复**：① 14 段无损 remux `-c copy -movflags +faststart`（原片备份 `BranchTest/Test6K/_orig_nofs/`，校验 300 帧 / 5.01s / 6400×3200 / 59.94fps / 码率与原片一致）；② `VideoRouteManager` 切段帧只 `Pause()` 旧段，`Stop()+Prepare()` 延后到 `prepareDelayAfterCut=0.6s` 由新增 `PollDeferredPrepare()` 执行，并加 `logCutTiming`：每段一行「切到 segN｜切段帧 Xms｜该段预热 Yms」（切段帧开销体现在下一帧 deltaTime，故延后一帧打）。**`PanoBikeSpeed.cs`/BLE 零改动**。编译 0 错误，batchmode Succeeded（`Tools/build_win23_2026-11-17.log`），产物 `Releases/Windows/freebike2.3_2026-11-17/freebike.exe`，`Releases/README.md` 已同步。**待实测**：骑 ≥60s 后看 Player.log 的切段帧 ms；若仍高，下一步候选 = 图形 API 改 D3D11（VideoPlayer 走 Media Foundation/D3D11，D3D12 每帧跨 API 共享 6K 纹理）、关桌面投屏、只留一份桥接、USB3 串流。**另一独立问题未解**：90Hz 头显 vs 59.94fps 视频是 3:2 节奏抖动（与切段 hitch 不同），根治需把素材重转 90fps 或 45fps。 |
+| 2026-11-16 | **UI 交付包全量替换 + Windows 版 freebike2.2 打包成功**：按 `Docs/AI/FreeBike_UI_交付包_2026-11-16(1)` 把 31 个 UI 脚本复制进 `Assets/Scripts/UI`（UiRouter 14 态状态机 + 16 屏 + UiInputNavigator + UiSpaceController + UiMenuBackdrop + UiBridge + FreeBikeUiKit/Icons 等），编辑器预览菜单 `Assets/Editor/FreeBikeUiPreview.cs`。`CampusRideApp.cs` 重写为「视频链路 + 功率配置 + 菜单/骑行空间切换」胶水：删掉旧 Home/Pause Canvas 与三态机，运行时装配全部屏幕（BuildNewUi），`UiRouter.showBootOnStart` 改 public，`UiBridge` 扩展真实结算（时长/距离/平均速度/最大心率）与 PlayerPrefs 报告持久化（key `freebike.reports.v1`，报告列表/详情已接）。**视频与 BLE 链路零改动**：`PanoBikeSpeed.cs`/`VideoRouteManager.cs` 未动，骑行空间仍是原 PanoSphere + 6K 分流（`UiSpaceController.rideSpace=null`，菜单空间为半径 30 内表面球贴 Resources/homepage）；视频策略靠胶水 `bike.controlPlaybackState` + `route.PauseAll/Resume/Restart` 按 UI 状态切换（暂停/结算冻结画面），**输入沿用 InputRouter**（UiInputNavigator 优先级 InputRouter > XR 直读 > 键盘，手柄映射不变）。编译 0 错误（`Tools/compile_ui_2026-11-16.log`）；batchmode 打包 Succeeded（`Tools/build_win22_2026-11-16.log`），产物 `Releases/Windows/freebike2.2_2026-11-16/freebike.exe`，`Releases/README.md` 已同步。待用户实机验证新 UI 全流程；PICO Connect 串流会话仍未建立（SteamVR 报 No headset detected）。 |
+| 2026-11-16 | **Windows 版 freebike2.1 命令行打包成功**：Unity 6000.6.6f1 batchmode（`-buildTarget Win64 -executeMethod BuildWindowsCampusRide.Build`，日志 `Tools/build_win_2026-11-16.log`），产物 `Releases/Windows/freebike2.1_2026-11-16/freebike.exe`。构建脚本输出目录改为版本化命名并支持 batchmode 退出码。内容 = 6K 切片分流播放（读开发机 `BranchTest/Test6K`）+ PC 串流（PICO Connect→SteamVR→OpenXR）；**交互完全沿用前版**（CampusRideApp/InputRouter 未动，仅非编辑器分支 SimpleLook 改为 XR 未激活时保留）。桥接默认 127.0.0.1 即达。注意：batchmode 已把工程平台切到 Win64，下次打 Android 需在编辑器切回。`Releases/README.md` 已同步。待用户串流实测。 |
+| 2026-11-16 | **部署路线改为 PC 打包 + PICO 串流**（用户决定，替代头显独立 APK 方案）：Windows 版直接用开发机切片目录 `BranchTest/Test6K`，桥接默认 127.0.0.1 即达，无需拷文件/改 IP。XR 已确认 Standalone=OpenXRLoader+KHR Simple Controller，串流走 PICO Connect→SteamVR→OpenXR。`CampusRideApp` 非编辑器分支改为：XR 未激活时保留 `SimpleLook` 鼠标视角（显示器调试），XR 激活后自动关闭避免与头追冲突。上一条的头显私有目录解析、桥接目标 IP 参数、`拷贝切片到头显.cmd` 保留备用（将来独立 APK 仍可用）。待用户 Windows 打包 + 串流实测。 |
+| 2026-11-16 | **分流播放编辑器实跑通过，准备 PICO 打包**：① `VideoRouteManager.ResolveFolder` 增加头显目录 `persistentDataPath/Tracks6K`（Android 上 StreamingAssets 在 APK 压缩包内不能直接播，切片不进 APK，用 adb/SMB 拷入应用私有目录）；② `Tools/A1/a1_bridge.py` 增加可选目标 IP 参数（`python a1_bridge.py <头显IP>`，默认仍 127.0.0.1，BLE 订阅与 UDP 协议零改动），`启动骑行台桥接.cmd` 透传 `%1`；③ 新增 `Tools/A1/拷贝切片到头显.cmd`（adb push 14 段约 900 MB 到 `/sdcard/Android/data/com.freebike.ride/files/Tracks6K`）。头显实时链路：A1 →BLE→ PC 桥接 →UDP 50506→ 头显 IP（`PanoBikeSpeed` 监听 `IPAddress.Any`，无需改）。打包沿用现有 Android 配置（包名 `com.freebike.ride`、IL2CPP/ARM64、GLES3、MSAA 关，只启用 panoTest），不动 PICO SDK。待用户打包实机验证。 |
+| 2026-11-16 | **主程序换成 6K 切片分流播放（BLE 链路零改动）**：新增 `Assets/Scripts/Video/VideoRouteManager.cs`（TrackPlaybackTest 验证过的双播放器预热/硬切/前向回收核心转正式），`CampusRideApp` 启动时在 PanoSphere 上挂载并优先走分流：自动扫 `BranchTest/Test6K/seg_*.mp4`（14×5s，打包回退目录 StreamingAssets/Tracks6K），RT=6400×3200。**`PanoBikeSpeed.cs` 一行未改**：UDP 50506/BLE 功率→playbackSpeed/停踩暂停逻辑原样，硬切瞬间由 manager 把 `bike.video` 引用换到新 front 并拷贝播放速度、延续播放状态。切片缺失/解码失败自动回退原单文件 `6k60fps_hevc.mp4` 逻辑（原回退字段保留）。待用户在 Unity 实跑验证。 |
+| 2026-11-16 | **6K60 素材切片并接入分流加载**：`Media/Video/6k60fps.mp4`（6400×3200 / 59.94fps / H.264 / yuvj420p / 359 Mbps，属错误导出格式）按方案 §4 转码为 HEVC 100 Mbps GOP=60 yuv420p(tv) 母版（裁整 70s）→ 无损切 14×5s，逐段校验，存 `BranchTest/Test6K/`（含 `_master_play.mp4`、`verify.csv`）。`TrackPlaybackTest.TrackDefinition` 新增源分辨率字段，`SelectTrack` 按赛道分辨率重建 RT（6K=6400×3200，8K=7680×3840）；场景生成器预置 5 条赛道：1=6K 14 段连续、2=6K 28 段循环、3/4/5=原 8K 4/20/40 段。需在 Unity 里重跑菜单 `FreeBike/赛道测试/创建赛道播放测试场景` 生成新场景后实跑。 |
+| 2026-11-16 | 新增《FreeBike_视频分流与赛道播放方案_2026-11-16.md》：把「路网（节点+路段）→ 赛道」素材模型、拍摄规范（8K 2D 59.94fps HEVC、手动曝光、关 HDR/i-Log/FlowState、段首尾静止）、Stitcher 导出参数、ffmpeg 转码/切段/校验命令、双播放器硬切状态机与三机制验证方法、路口安全教育（静态全景+虚拟行人+判定+评分）、已知问题（球面细分导致直线弯折、RT 尺寸导致模糊）与规格决策记录全部整理成文。本文档 §12.10 的实测数据与待办已并入该方案。 |
+| 2026-11-13 | **8K60 播放链路实测通过**：Pro 2 导出 8K 单目 59.94fps HEVC（187 Mbps）→ ffmpeg 转 100 Mbps GOP=60 → 切 4×5s；`TrackPlaybackTest` 在 4060 Laptop 上跑通双播放器硬切：prepare 265ms、提前量 4.6s、卡顿 0、掉帧 0、内存/显存 916/892 MB。**关键修正：解码纹理 RT 必须按源尺寸建（7680×3840），用默认 4096×2048 会明显糊。** 同时查明 `test01.mp4` 为错误导出（H.264 Baseline / 503 Mbps / yuvj420p），不可用。新增趋势日志（每 10 段打印内存/显存增量）与显存泄漏告警。 |
+| 2026-11-12 | 清理工程：删除未被 `panoTest` 引用的 3D 资源包 `BrokenVector`（含旧 3D 场景 `Low Poly Road Pack Demo.unity`）、`Urban_Props_Pack_Rozity`、`Polyeler`、`Environment`、`TutorialInfo`、空目录 `Video`，以及废弃场景 `Scenes/SampleScene.unity`、`Scenes/panoTest.unity.bak_direct_video`；同步清理 `EditorBuildSettings.asset` 中的失效场景条目。Assets 由约 173 MB 降到 21 MB。删除前已核对：`panoTest` 仅引用 6 个资源（`Models/Cockpit` 两个、`PanoMat.mat`、4 个脚本），代码无按路径引用。保留 `PicoVideoBenchmark.unity`、`_Recovery/0.unity`（当日崩溃自动保存）。 |
+| 2026-11-12 | 明确“视频分流”真实模型：校园地图上可点亮的道路 + 预置赛道，玩家选一条后按预写顺序流式播放（非路口按钮选方向）。据此重建验证夹具：`Assets/Scripts/Video/TrackPlaybackTest.cs`（双播放器一路播一路预热到第 1 帧后暂停、**段间硬切不淡化**、切后立即释放旧段，统计选路延迟/Prepare/提前量/起播帧偏移/卡顿/内存显存）、`Assets/Editor/TrackPlaybackTestSceneBuilder.cs`（菜单 `FreeBike/赛道测试/创建赛道播放测试场景`，预置 4/20/40 段三条赛道）。`BlitCrossFade.shader` 保留但当前不用。测试切片在 `D:\freebike\BranchTest\`（约 1.2 GB，非 Assets）。待用户实跑记录数据。 |
+| 2026-11-11 | 完成树莓派 ANTUSB2 + ThinkRider A1（设备 `55189`）到 PC 的 UDP `50506` 联调；确认 PC `192.168.31.212`、树莓派 `192.168.31.105`、20 Hz JSON 数据包和 Windows 防火墙规则均正常。新增并更新 `Docs/AI/关于数据通信.md`，明确 Python 接收器仅用于测试，后续由 Unity 独占端口；Unity 接收器待下一阶段实现。 |
 | 2026-11-10 | 归档物理按钮选择路线版方案（Markdown 变更说明 + Word 新方案）至 `Docs/AI/`；主线下一步更新为时间轴路口触发、按钮选路、按需分段播放，配套 Word 版同步生成。|
 | 2026-10-17 | UI 框架（RideUi/InputRouter/MenuPanel/RideSettings/RideSession）、桌面试玩通过 |
 | 2026-10-18 | PICO SDK 3.4.0 接入、Android 配置、XR 场景化、APK 构建与装机、日工作报告 |
@@ -576,38 +603,36 @@ Start-Process ".\bin\Release\net10.0\KinectSteering.exe" -WorkingDirectory $tool
 | 文件 | 说明 |
 |---|---|
 | `D:\freebike\Assets\Scenes\panoTest.unity` | 当前唯一启用的构建场景；含 Camera、PanoSphere、`CampusRideApp` 根物体（InputRouter + CampusRideApp） |
-| `Assets\Scripts\App\CampusRideApp.cs` | 自包含应用：菜单、设置、帮助、报告、双模式、HUD、心率/补水提醒、总结、五语言 |
+| `Assets\Scripts\App\CampusRideApp.cs` | 主控胶水（2026-11-16 重写）：视频分流/单文件回退、功率链路配置、运行时装配新 UI（BuildNewUi）、菜单/骑行空间切换；旧菜单/HUD/报告代码已删 |
+| `Assets\Scripts\UI\`（31 个脚本） | UI 交付包全量：`UiRouter`（状态机）、`UiBridge`（功率→HUD/结算/报告 glue）、`UiInputNavigator`、`UiSpaceController`、`UiMenuBackdrop`、`UiScreen`/`FreeBikeUiKit`/`FreeBikeIcons`、MenuScreens/RideScreens/SummaryScreens、`BootScreenUI`、`BranchSelectionUI` |
+| `Assets\Scripts\Video\VideoRouteManager.cs` | 6K 切片双播放器分流播放（预热/硬切/前向回收），失败回退单文件；`CampusRideApp` 启动时挂在 PanoSphere 上 |
+| `Assets\Editor\FreeBikeUiPreview.cs` | 编辑器菜单 `FreeBike/UI 预览 ①–⑩`，单独预览各屏 |
 | `Assets\Scripts\App\InputRouter.cs` | 手柄/键盘统一输入；摇杆、Trigger、B、Grip |
 | `Assets\Scripts\PanoBikeSpeed.cs` | UDP 50506 接收 A1 功率；驱动视频播放速度；<5W 暂停；W/S 回退 |
 | `Assets\Resources\homepage.jpg` | 主菜单 360 校园全景（源 `D:\freebike\Media\Stills\homepage_source.jpg`，导入上限 8192） |
-| `D:\freebike\Media\Video\6k60fps_hevc.mp4` | 当前外部调试视频（`CampusRideApp.externalVideoPath`）；APK 内备用 `StreamingAssets/Videos/6k60fps_hevc.mp4` |
+| `D:\freebike\BranchTest\Test6K\seg_*.mp4` | 当前主视频：14×5s 6K HEVC 切片，**已 moov 前置（faststart）**；原片备份在 `_orig_nofs/` 子目录（不被 `seg_*.mp4` 顶层扫描匹配）。今后新切片必须带 `-movflags +faststart`，否则每次 Prepare 要 seek 到文件尾读索引 → 切段卡顿 |
+| `D:\freebike\Media\Video\6k60fps_hevc.mp4` | 分流失败时的单文件回退视频（`CampusRideApp.externalVideoPath`） |
 | `D:\freebike\Tools\A1\a1_bridge.py` | A1 BLE → UDP 50506 桥接 |
-| `D:\freebike\Docs\RuntimeReports\CyclingReport\` | 运动报告 JSON 输出目录（代码内固定） |
+| `D:\freebike\Docs\RuntimeReports\CyclingReport\` | 旧版运动报告 JSON 目录（新 UI 改用 PlayerPrefs `freebike.reports.v1`，此目录不再写入） |
 
-### 12.3 交互与规则
+### 12.3 交互与规则（2026-11-16 UI 交付包版）
 
-- 最新 UI 输入：VR 手柄射线悬停菜单行，确认只用食指 Trigger，B 返回/暂停；摇杆不再选择菜单。
-- 主面板：主页、准备页、设置、暂停、总结等非骑行页均可单手或双手 Grip 平移，固定旋转/缩放，距离限制 1.6–3.2m；骑行中锁定。
-- HUD：运动数据位于视野正中偏下；暂停时隐藏独立 HUD，将时长/距离/心率合并到暂停面板。
-- 菜单页和暂停页：原 360 背景上启用深蓝遮罩，透明度可在 `CampusRideApp` Inspector 调整。
-- 视频调试：默认尝试 `D:\freebike\Media\Video\6k60fps_hevc.mp4`，不存在时回退 APK 内 `StreamingAssets/Videos/6k60fps_hevc.mp4`；Inspector 可开关视频调试窗口并查看分辨率/FPS/播放状态。
-
-- 主菜单：VR 手柄射线悬停菜单行，食指 Trigger 确认，B/返回键返回；摇杆不再选择 VR 菜单。
-- 语言：中文 / English / Español / Français / Português，默认中文，PlayerPrefs `FreeBike.Language` 记忆。
-- 纯沉浸式：无 HUD；心率 ≥130 时中央红色安全提示（含当前心率），5s 显示，间隔 20s 再提醒。
-- 运动骑行：HUD 位于视野正中偏下，仅心率（标注模拟）/时长/距离；同样 130 阈值报警，以红色弹幕显示。
-- 暂停：骑行中按 B；HUD 数据合并到暂停面板，可继续或结束；主面板可用单手/双手 Grip 调整，骑行中锁定。
-- 补水：首次 60s，之后每 10 分钟；右侧进入、向左滚动的 5s 弹幕，始终跟随头部视野。
-- 结束：两种模式都显示“骑行时长 / 最高心率 / 骑行距离”；运动模式可“生成并保存报告”，JSON 固定写入 `D:\freebike\Docs\RuntimeReports\CyclingReport`；沉浸式只有返回主页。
-- 心率是模拟值（功率→目标心率 + 心率漂移），不是医疗数据；报告 `simulatedHeartRate=true`。
+- **输入**：`UiInputNavigator` 每帧把输入转发给当前可见屏幕，优先级 `InputRouter.I`（主线场景，手柄映射沿用前版）> XR 手柄直读 > 键盘。摇杆左右/上下或 A/D、W/S 移动选项（死区 0.55 + 首次延迟 0.38s + 重复 0.16s）；Trigger/主键或 Enter/Space 确认；B/次键或 Esc 返回。**不再用手柄射线点菜单**（`FreeBikeControllerRays` 启动即关）。
+- **状态机**：`UiRouter` 14 态 —— Boot / Menu / Prep / Countdown / Riding / Paused / Summary / ImmersiveRiding / ImmersiveSummary / Settings / Help / Reports / ReportDetail / ExitConfirm；模态页记录 `modalReturnState`，返回回到来源页。
+- **空间**：菜单组（Boot/Menu/Prep/Settings/Help/Reports/ReportDetail/Summary/ImmersiveSummary/ExitConfirm）只显示「菜单空间」= 相机子物体半径 30 内表面球贴 `Resources/homepage`；Countdown 起显示骑行空间（原 PanoSphere + 6K 分流视频）。`UiSpaceController` 只开关 renderer，不 SetActive，避免 Prepare 重跑。
+- **视频策略（胶水，不改功率脚本）**：`CampusRideApp.OnUiState` 里 Countdown/ImmersiveRiding → `route.Restart()+PauseAll()`（回第 1 段冻结）；Riding/ImmersiveRiding → `bike.controlPlaybackState=true` + `route.Resume()`，由 A1 功率开播；其余状态 `controlPlaybackState=false` + `PauseAll()`，画面冻结。
+- **HUD**：`UiBridge.pushHudFromBike=true`，速度 = `sqrt(power/300)*24` km/h，心率仍为模拟值（110 + clamp01(power/250)*60，非医疗数据）；Paused/Summary 期间冻结累计。骑行中可进 HudAdjust 调整位置。
+- **结算与报告**：Summary 显示时长/最大心率/距离/平均速度（真实累计），可保存报告；报告存 PlayerPrefs `freebike.reports.v1`（JsonUtility），Reports 列表 + ReportDetail 详情已接。**旧版 JSON 目录 `Docs/RuntimeReports/CyclingReport` 不再写入**。
+- **退出**：ExitConfirm 确认后 `quitOnExitConfirmed=true` 直接退出应用。
+- 旧版的 Grip 平移面板、五语言切换、补水弹幕、130 心率红色报警随旧 `CampusRideApp` 一并移除（新 UI 未实现，需要时另做）。
 
 ### 12.4 构建前检查
 
 1. Unity 6000.6.6f1 打开 `D:\freebike`，等编译完成（Console 不应有 `error CS`）。
 2. Build Profiles / Build Settings 场景列表只勾选 `Assets/Scenes/panoTest.unity`；`PicoVideoBenchmark`、`SampleScene`、低模 Demo 均不勾。
 3. Target Platform 选 Windows（PC VR），XR Plug-in Management 按当前 PICO Connect + SteamVR 的 OpenXR 配置；`Run In Background` 已开启（代码里也强制开启）。
-4. 打包输出建议 `D:\freebike\Releases\Windows\CampusRideDemo\freebike.exe`；现有最新归档为 `Releases\Windows\demo_2026-10-27\freebike.exe`。
-5. 先编辑器 Play 用 W/S 验证视频、菜单、HUD、报警、总结与报告，再进头显测手柄。
+4. 打包输出由 `Assets/Editor/BuildWindowsCampusRide.cs` 固定为版本化目录（当前 `Releases\Windows\freebike2.3_2026-11-17\freebike.exe`）；菜单 `FreeBike/Build Windows Campus Ride`，或 batchmode `-buildTarget Win64 -executeMethod BuildWindowsCampusRide.Build`（需先关编辑器）。
+5. 先编辑器 Play 用键盘（WASD/方向键 + Enter/Esc）走通新 UI 全流程，再双击 `Tools/A1/启动骑行台桥接.cmd` 验证功率驱动视频，最后进头显测手柄与串流。
 
 ### 12.5 已知限制 / 下一步
 
@@ -652,6 +677,70 @@ Start-Process ".\bin\Release\net10.0\KinectSteering.exe" -WorkingDirectory $tool
 - 第一阶段改为：360° 2D 全景视频按时间轴触发路口等待，体验者通过物理按钮选择左/直/右，只按选择结果加载对应转向视频，并按需分段播放。
 - PC VR 串流与 PICO 4 Pro 独立运行均为目标；单 VideoPlayer、按钮硬件和 BLE HID 兼容等仍需原型/实机验证，不视为已完成。
 - 该方案更新第一阶段的路线选择范围；§12.8 的小型 3D 路口方案保留为历史讨论，不再作为当前第一阶段下一步。
+
+### 12.10 赛道顺序播放验证夹具（2026-11-12）
+
+> **完整方案已整理成独立文档：`Docs/AI/FreeBike_视频分流与赛道播放方案_2026-11-16.md`（素材模型 / 拍摄规范 / 后期管线 / 播放实现 / 路口教学 / 已知问题）。本节只保留夹具与实测记录。**
+
+> 2026-11-12 二次澄清后的模型（以本节为准，取代“路口按钮选方向”的理解）：把校园地图抽成赛道图，有视频的道路在地图上可点亮；**玩家从预置赛道里选一条**，每条赛道背后的视频顺序是提前写好的；选完即按顺序流式播放，长赛道（十几分钟以上）不允许一次性全部加载。
+> 因此本阶段验证对象不是“路口选方向”，而是：**选路→起播延迟、段与段的衔接、滚动预加载、长时间播放的内存稳定**。
+
+| 文件 | 作用 |
+|---|---|
+| `Assets/Scripts/Video/TrackPlaybackTest.cs` | 赛道播放核心：两个 VideoPlayer（一路播 + 一路预备）。**段间硬切，不做淡化**：下一段提前 Prepare → 开播取出第 1 帧后立刻暂停 → 段尾到点只换纹理引用并续播，旧段立刻释放。统计选路→首帧、每段 Prepare、提前量（lead）、起播帧偏移、段尾卡顿、掉帧、内存/显存 |
+| `Assets/Shaders/BlitCrossFade.shader` | 交叉淡化用的混合 Shader。**当前方案不用**（硬切只需要两张 RT 互切），保留备用 |
+| `Assets/Editor/TrackPlaybackTestSceneBuilder.cs` | 菜单 `FreeBike/赛道测试/创建赛道播放测试场景`，生成 `Assets/Scenes/TrackPlaybackTest.unity`（不勾选进 Build，不影响打包），预置 5 条赛道：6K 14 段连续 / 6K 28 段循环 / 8K 4 段 / 8K 20 段 / 8K 40 段（循环赛道用素材段拼长，只用于压力测试） |
+| `D:\freebike\BranchTest\*.mp4` | 测试切片（6400×3200 HEVC，15–17 s）：`seg1_approach` / `seg2_left` / `seg3_straight` / `seg4_right` / `seg1_dup`（同内容对照，未使用） |
+
+用法：菜单生成场景 → Play，自动播放第 1 条赛道（6K）；`1-5` 换赛道、`空格` 暂停、`R` 重跑。每次硬切打一行日志，CSV 写 `Application.persistentDataPath\track_playback_results.csv`。
+
+硬切方案的两个前提（必须由素材保证）：
+1. **接缝画面一致**：第 N 段最后一帧与第 N+1 段第一帧的机位、朝向、地平线、曝光要能接上，否则任何代码都救不了。
+2. **切点无跳帧**：当前实现把下一段预热后停在约第 1 帧，切过去会跳过约 1 帧（16 ms）；要绝对零跳帧需改成 `playbackSpeed=0` 预热或对切点做 `frame=0` 精确定位，等实测量到能看见跳变再做。
+
+判读标准（先在 PC 编辑器测，再去 PICO 独立版）：
+- 选路→首帧 ≤ 500 ms，且每段 `early=True`、`lead` 为正 → 双播放器 + 一路预加载够用。
+- 出现 `early=False` 或 `stall>0` → Prepare 慢于段长节奏，要提高提前量（更早开始准备、或多播放器/多段缓冲），或降码率。
+- 40 段跑完后内存/显存明显爬升不回落 → 存在泄漏，长赛道不可用。
+注意：夹具用绝对 Windows 路径，只适合 PC 验证；PICO 独立版需把切片放进 `StreamingAssets` 或 `persistentDataPath` 并重新评估双路 6K 解码。
+
+**实测结果（2026-11-13，RTX 4060 Laptop 8G / 32G RAM，真 8K60 HEVC 100 Mbps 素材，4 段 ×5s）**：
+
+| 指标 | 实测值 | 判定 |
+|---|---|---|
+| 解码纹理 RT | 7680×3840（曾用 4096×2048，画面明显糊） | ✅ 必须按源尺寸建 |
+| prepare | 265 ms | ✅ |
+| 预热提前量 | 4617 ms（段长 5s） | ✅ 余量极大 |
+| 起播帧偏移 | 3 帧（约 50 ms） | 可接受 |
+| 段尾卡顿 / 掉帧 | 0 ms / 0 | ✅ |
+| 内存 / 显存 | 916 MB / 892 MB | ✅ 远低于 8 GB |
+| 编辑器未锁帧 FPS | 181–242 | ✅ 余量充足 |
+
+结论：**流式加载 + 分段预热（提前一段）+ 前向回收（切完即 Stop）三件套在真 8K60 上验证通过**，双播放器只吃约 900 MB 显存。硬切主观上看不出来。已知小瑕疵：起播帧偏移 3 帧，可后续用 seek 回 0 优化，但不影响观感。
+
+> 素材来源：`Media/Video/test2.mp4`（7680×3840 / 59.94fps / HEVC / 187 Mbps / yuv420p tv）→ 转码 100 Mbps GOP=60 → 切 4×5s，存放在 `BranchTest/Test01/`（`Media/Tracks` 目录有写入权限问题）。
+> 同批 `test01.mp4` 是错误导出：H.264 Constrained Baseline、503 Mbps、yuvj420p，GPU 解码仅 95fps，不可用。
+> 6K 素材（2026-11-16）：`Media/Video/6k60fps.mp4`（6400×3200 / 59.94fps / H.264 / yuvj420p / 359 Mbps）→ 转码 HEVC 100 Mbps GOP=60 yuv420p(tv)、裁整 70s → 切 14×5s，存放在 `BranchTest/Test6K/`。`Media/Video/6k60fps_hevc.mp4` 虽是 HEVC 但仍是 yuvj420p 全范围且 GOP 不固定，未采用。
+
+### 12.13 UI 可视化调整方式（2026-11-23）
+
+用户后续需要在 Unity 编辑器里手动调整界面和弹窗的大小、位置、间距、字号与颜色，优先使用 uGUI 的 `Canvas`、`RectTransform` 和 Prefab Mode 完成。当前项目需要区分下面两种情况：
+
+- `Assets/Resources/Prefabs/CampusRideUI.prefab` 可以在 Prefab Mode 中可视化编辑 `MainPanel`、`RideHUD`、`Danmaku`、`HeartAlert`、`Rows/RowTemplate` 及其子物体。可直接拖动 RectTransform、修改 Width/Height、Anchors、Pivot、Pos X/Y、字体大小、颜色和切角参数。
+- 当前主场景 `panoTest` 的 `CampusRideApp.BuildNewUi()` 会在运行时创建 `UiFlow` 和 16 个 UI 屏幕。因此直接修改 `CampusRideUI.prefab` 目前只会影响该 Prefab 壳中的主面板/HUD 数据绑定，不能改变运行时动态生成的 `MainMenuScreen`、`PauseScreen`、`SportSummaryScreen` 等屏幕内容。
+- 现阶段要检查动态屏幕的整体大小和位置，可使用 Unity 菜单 `FreeBike/UI 预览/⑤ 全部界面浏览（15 屏）` 或 `⑥ 整套流程（UiRouter）`，在生成的预览场景里选中对应屏幕组件，在 Inspector 调整 `Canvas Size`、`Distance`、`Height Offset`、`Ui Scale`、`Panel Size`、`Panel Position`、`Panel Cut`、`Dim Alpha` 和 `Panel Alpha`。这些参数适合先做版式验证，当前不会自动回写主场景运行时的 `BuildNewUi()`。
+- 后续若要求所有页面都能像普通 Unity UI 一样拖动子控件并永久生效，需要把 `UiFlow` 和各个页面改成场景/Prefab 中的持久化层级，并让 `CampusRideApp` 只负责加载和绑定数据，页面脚本只更新文字、数值、显隐和按钮事件。完成该重构后，页面的子物体位置、弹窗宽高、锚点和字体都应在 Prefab Mode 修改，不再把排版坐标写在 `BuildContent()` 中。
+
+推荐的 Unity 编辑器操作顺序如下：
+
+1. 双击 Prefab 或在 Project 窗口右键选择 `Prefab Mode`，先调整根 Canvas 的尺寸和世界空间距离。
+2. 选中目标面板的 `RectTransform`，优先设置 Anchors 和 Pivot，再改 Width/Height 与 Pos X/Y，避免直接依赖屏幕分辨率。
+3. 弹窗使用独立子物体，背景、边框、标题、正文和按钮分别放在弹窗下，调整弹窗根物体即可整体移动和缩放。
+4. 统一菜单按钮先改 `Rows/RowTemplate`，运行时复制出来的菜单行会继承模板样式。
+5. 在 `Game` 视图和目标 PICO 分辨率下检查文字裁切、世界空间距离和头部跟随效果，再保存 Prefab。
+
+本节记录的是当前代码状态和可视化调整边界。若开始实施“16 个页面全部 Prefab 化”，应单独建立一次 UI 重构任务，完成后再更新本节。
+
 ## 13. 自行车转向传感器与 PCB 项目资料（2026-11-01）
 
 ### 13.1 自行车转向传感器采购建议（室内骑行台）
@@ -692,3 +781,66 @@ Start-Process ".\bin\Release\net10.0\KinectSteering.exe" -WorkingDirectory $tool
 - 首版目标是完成可测量的成品闭环；电池、第二颗传感器和复杂扩展功能暂不纳入第一版。
 
 | 2026-11-01 | 根据室内骑行台场景确定转向采集器 PCB 首版架构：磁角度芯片 + ESP32-C3 BLE + USB-C/3.3 V 电源 + 调试校准 + 测试点 + 3D 打印定位结构；明确不在首版加入 IMU、显示、SD 卡和锂电充电。|
+
+## 14. 高校交通安全教育与挑战杯方向（2026-11-27）
+
+### 14.1 方向判断
+
+FreeBike 可以发展为高校交通安全教育项目，但**目前只是具备 VR 全景骑行、运动数据采集和分段播放等技术底座，交通规则教学、风险情境训练与学习效果评估尚未实现**。现阶段可以申报为前期原型或项目构想；若要竞争“挑战杯”，需要先完成可演示的安全教育闭环并取得真实试点数据。
+
+建议项目定位为：**面向高校校园骑行的 VR 情境式交通安全教育与行为评估系统**。它以真实校园路线为载体，在路口、视线遮挡、行人横穿、机动车交汇、夜间低能见度等场景中设置风险事件，让学生识别风险、选择安全行为，再记录决策和反应表现。核心价值应落在“情境训练 + 行为评估 + 可复用的校园课程资源”，而不是单纯展示 VR 骑行或宣传交通法规。
+
+建议题目：**《FreeBike：基于 VR 全景骑行与情境决策评估的高校校园交通安全教育系统》**。如果首期只做骑行安全，应在题目、样本和结论里限定“校园骑行”，不要泛称覆盖全部交通安全。
+
+### 14.2 政策与竞赛依据
+
+- 《教育强国建设规划纲要（2024—2035年）》提出推进教育数字化和实践育人，并在学校安全教育中提及交通安全。可作为项目的政策背景，但文件没有直接指定高校必须采用 VR 骑行系统。
+- 教育部等九部门《关于加快推进教育数字化的意见》提出建设高等教育虚拟仿真实习实践资源，推动数字化教学和过程性、增值性评价。FreeBike 的潜在契合点是可交互的虚拟情境和训练过程数据；是否形成有效教学资源仍需开发和验证。
+- “挑战杯”全国大学生课外学术科技作品竞赛章程包含科技发明制作类等赛道；科技发明制作类应有实物或模型展示。项目可优先按科技发明制作方向准备，但最终类别、组别和材料要求以当届通知及学校选拔口径为准。
+- 参赛主体与成果归属必须符合章程：核心研究和作品由学生完成，个人申报者须满足章程关于研究工作比例的要求。应保存代码提交、设计记录、实验原始数据和版本记录；AI 可辅助检索、润色或排版，不能代写申报书，也不能把教师/课题组成果包装成学生成果。
+
+官方资料：
+
+1. 国务院：《教育强国建设规划纲要（2024—2035年）》 https://www.gov.cn/zhengce/202501/content_6999913.htm
+2. 教育部等九部门：《关于加快推进教育数字化的意见》 https://www.moe.gov.cn/srcsite/A01/s7048/202504/t20250416_1187476.html
+3. “挑战杯”全国大学生课外学术科技作品竞赛章程 https://tiaozhanbei.net/rules
+
+### 14.3 与现有项目的衔接和主要缺口
+
+| 现有基础（交接文档已记录） | 面向安全教育仍需完成 |
+|---|---|
+| PICO/PC VR 校园全景骑行 Demo、赛道选择与分段视频播放 | 建立有明确教学目标的骑行安全课程和情境脚本 |
+| A1 功率数据链路、骑行状态与报告界面 | 为训练事件定义可追踪的数据字段；区分运动表现和安全学习表现 |
+| 校园路线素材与视频处理方案 | 补拍/制作路口、遮挡、行人/车辆冲突等有代表性的情境，取得素材使用授权 |
+| Unity UI、输入与报告能力 | 实现风险点触发、选择/反应记录、解释反馈、评分规则和训练后报告 |
+| 现有体验以沉浸骑行为主 | 加入交通规则内容审校、无风险操作反馈、教师端课程配置与复训机制 |
+
+### 14.4 建议的最小可参赛原型
+
+先做一个 5–8 分钟的“校园骑行安全微课”：选择一条短路线，包含 3–5 个经教师或交通安全专业人员审校的风险点；每个风险点提供清晰的观察线索和安全选项，完成后展示逐题反馈、错误类型和个人复训建议。首版聚焦规则理解、风险识别和决策，不要在未经验证时宣称能降低真实道路事故率或替代驾驶/骑行培训。
+
+建议试点评估采用 VR 情境训练组与传统讲授/视频学习组对照，条件允许时随机分组，并统一教学时长和测验题目。至少记录：
+
+- 前测、即时后测与 1–2 周延迟测的规则知识得分；
+- 情境风险识别正确率、安全选项比例和反应时间；
+- 题目级错误类型、训练完成率与复训后变化；
+- VR 舒适度/晕动不适、完成时长和设备故障情况；
+- 学生与授课教师对可用性、教学适配度的反馈。
+
+先进行小规模可行性试点（例如每组 15–30 人，具体按学校审批和招募条件确定），报告样本数、纳入标准、缺失数据、均值/区间和限制。小样本结果只能支持“原型可用性或初步学习表现”判断，不能据此证明长期行为改变或事故减少。涉及学生实验时，先按学校要求完成教师指导、知情同意、隐私保护和必要的伦理/教学审批；采集数据去标识化并限制用途。
+
+### 14.5 参赛准备顺序与判断
+
+1. 与学校团委/创新创业学院确认本届挑战杯校赛时间、赛道分类、团队资格和材料模板。
+2. 找到一名交通安全、教育学或人因方向的教师审校规则与评价指标，先确定一个明确研究问题。
+3. 完成 3–5 个风险点的可运行原型，准备现场演示、系统结构图和版本记录。
+4. 做小规模对照试点，保留原始匿名数据、问卷、分析过程和学生实际贡献证明。
+5. 用试点结果收敛申报书：说明创新点、适用边界、与讲授/视频方案的比较、成本和校园部署条件。
+
+**判断**：政策方向有契合点，技术底座也有可展示性，值得作为挑战杯项目孵化；但以当前状态还不能把它描述为已完成的交通安全教育成果。项目能否有竞争力，主要取决于能否把真实规则、可复现情境和可信的学习效果证据做出来。竞赛细则每届可能调整，申报前需重新核对当届章程和学校通知。
+
+### 14.6 当前状态
+
+- 已完成：政策与挑战杯章程的方向性核对；提出项目定位、原型边界、试点评估指标和合规要求。
+- 未完成：交通安全课程与情境脚本、Unity 教学流程、数据评估模块、师生试点及效果分析。
+- 下一步建议：先选定一个校园骑行安全主题和 3–5 个风险点，再做最小 VR 教学闭环；不要先扩成覆盖所有交通参与者的“大平台”。
