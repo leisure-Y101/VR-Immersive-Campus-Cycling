@@ -548,7 +548,8 @@ Start-Process ".\bin\Release\net10.0\KinectSteering.exe" -WorkingDirectory $tool
 
 | 日期 | 内容 |
 |---|---|
-| 2026-12-14 | 归档二期技术建设方案精简版，更新交接文档及 Word 版。已核对方案正文和表格。二期功能仍处于规划阶段，下一步按方案开展基线测量。 |
+| 2026-12-14 | 按用户要求打包「非源码」资料包 `D:\freebike\FreeBike_项目资料包_2026-12-14.zip`（199 个文件，81.0 MB，解压 83.1 MB），供文员同学写材料使用：收录 `Docs/`（文档、报告、日志类文档、PDF、按页渲染图）、`Design/`（UI 设计稿、竞品参考、模型预览）、`Media/Stills`（8K 全景照片）、根 `README.md`，并新增包内导航 `00_资料包说明.txt`；剔除源视频（`Media/Video` 约 5.7 GB、`BranchTest` 切片）、源代码与工程文件（`Assets`/`Packages`/`ProjectSettings`/`NativePlugins`/`Tools`、`*.cs`/`*.py`/`*.unity` 等）、构建产物 `Releases`（APK + Windows 约 6 GB）、日志与临时目录。zip 以 UTF-8 文件名标志写入，中文名在资源管理器可正常显示；未改 Unity 工程与代码。 |
+| 2026-12-14 | 归档二期技术建设方案精简版，补齐 11 月的数据接入与视频播放方案、调试报告和 UI 说明文档。同步更新交接文档及 Word 版，核对了方案正文、表格和 UI 预览图链接。二期功能仍处于规划阶段，下一步按方案开展基线测量。 |
 | 2026-12-13 | 新增 PC 校园骑行启动台 Demo（`Tools/RideLauncherDemo`）：校园自然色系界面、PICO Connect/SteamVR 启动尝试、A1 桥接后台重连、网络和程序文件检查；全绿后需用户手动点击运行 FreeBike。Kinect 不纳入。Release 编译通过；桌面自动化审核拒绝运行新程序，尚未完成窗口实测。 |
 | 2026-12-08 | 按用户要求核对 UI 单独交付包位置：当前独立包为 `Docs/AI/FreeBike_UI_交付包_2026-11-16(1)/FreeBike_UI_Delivery_2026-11-16/`，含 `01_source`、`02_docs`、`03_design`、`04_tools`；其中 `01_source/Assets/Scripts/UI` 已复制到工程 `Assets/Scripts/UI`，当前工程实际使用该目录，未修改 Unity 工程代码。 |
 | 2026-11-27 | 新增 §14“高校交通安全教育与挑战杯方向”：核对国家教育数字化/交通安全教育政策与挑战杯章程，建议定位为高校校园骑行情境式安全教育与行为评估；明确现有 VR 骑行底座与未实现的教学功能，补充最小原型、对照试点指标、学生成果归属与实验合规要求。结论为“方向有契合点、值得孵化，但需先形成可演示闭环和真实试点证据”；未修改 Unity 工程。Word 版按 Markdown 重生成；渲染检查因环境缺少 LibreOffice 未完成。 |
